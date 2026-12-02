@@ -731,6 +731,22 @@
   /* Phase section header: title and count wrap instead of colliding */
   .swal2-container .swal2-popup .flex.items-center.gap-2.mb-3{flex-wrap:wrap !important; row-gap:4px !important;}
   .swal2-container .swal2-popup .ml-auto.text-\[10px\]{margin-left:auto !important; text-align:right !important; white-space:nowrap !important;}
+  /* ===== Narrow popup: native stacked phase cards rendered by JS =====
+     Name+status on line 1, Plan Date line 2, full-width Progress line 3;
+     never share a row, so date and bar cannot overlap. */
+  .ph-cards{display:flex !important; flex-direction:column !important; gap:10px !important; margin-top:2px !important;}
+  .ph-card{background:#f8fafc !important; border:1px solid #e2e8f0 !important; border-radius:12px !important; padding:11px 13px !important;}
+  .ph-top{display:flex !important; justify-content:space-between !important; align-items:center !important; gap:10px !important;}
+  .ph-name{font-size:12.5px !important; font-weight:800 !important; color:#1e293b !important; line-height:1.35 !important; min-width:0; word-break:normal !important; overflow-wrap:break-word !important;}
+  .ph-date{font-size:11px !important; font-weight:700 !important; margin:7px 0 6px !important;}
+  .ph-date-late{color:#dc2626 !important;}
+  .ph-date-normal{color:#64748b !important;}
+  .ph-prog .prog-wrap{display:grid !important; grid-template-columns:minmax(70px,1fr) 52px !important; gap:10px !important; align-items:center !important; width:100% !important; max-width:100% !important; margin:0 !important;}
+  .ph-prog .prog-bar{width:100% !important; min-width:0 !important; max-width:none !important; height:13px !important;}
+  .ph-prog .prog-num{width:52px !important; min-width:52px !important; max-width:52px !important; font-size:10.5px !important; font-weight:800 !important; text-align:right !important;}
+  .ph-prog > span{display:flex !important; justify-content:center !important; padding:2px 0 !important;}
+  .ph-cards .status-badge{width:max-content !important; max-width:100% !important; min-width:0 !important; white-space:nowrap !important; font-size:9.5px !important; padding:4px 9px !important; font-weight:800 !important; margin:0 !important; flex-shrink:0 !important;}
+  .ph-top .ph-name{flex:1 1 auto !important; min-width:0 !important;}
   /* Popup container itself must never scroll horizontally on phones */
   .swal2-container .swal2-popup{max-width:100vw !important; overflow-x:hidden !important;}
   .swal2-container .swal2-html-container{overflow-x:hidden !important;}
@@ -4483,13 +4499,30 @@ function pickStatus(statusGroup){
                 let checkedPh2 = Array.from(document.querySelectorAll('.person-cb:checked')).map(function(cb){ return cb.value; });
                 let visPh = isAllPhase2 ? d.phases : d.phases.filter(function(ph){ return checkedPh2.indexOf(ph.name) !== -1; });
                 if (visPh.length > 0) {
-                    let phRows = '';
-                    visPh.forEach(function(ph, pi){
-                        let phDateCls = ph.statusGroup === 'late' ? 'text-red-600 font-bold' : 'text-slate-600 font-bold';
-                        let phRowBg = pi % 2 === 0 ? 'bg-white' : 'bg-slate-50/60';
-                        phRows += '<tr class="' + phRowBg + ' border-b border-slate-100"><td class="py-2 px-2 text-left font-bold text-slate-700 align-top break-words leading-tight">' + (fullPhaseNames[ph.name] || ph.name) + '</td><td class="py-2 px-2 text-center ' + phDateCls + ' whitespace-nowrap align-top">' + (ph.expected || '-') + '</td><td class="py-2 px-2 text-center align-top">' + getProgressHtml(ph.pct, ph.numPct) + '</td><td class="py-2 px-2 text-center align-top">' + getStatusBadge(ph.statusGroup, ph.statusRaw) + '</td></tr>';
-                    });
-                    phaseHtml = '<div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mt-4"><div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-3 pb-2 border-b border-slate-100"><span class="text-base">📋</span><span class="text-[11px] font-black uppercase tracking-wider text-slate-500">รายละเอียดตามเฟส (Phase Details)</span><span class="ml-auto text-[10px] text-slate-400 font-bold text-right whitespace-nowrap">' + visPh.length + ' เฟสที่แสดง</span></div><div class="overflow-x-auto"><table class="phase-detail-table w-full text-xs table-fixed min-w-[460px]"><colgroup><col style="width:34%"><col style="width:18%"><col style="width:24%"><col style="width:24%"></colgroup><thead><tr class="text-slate-400 text-[10px] uppercase tracking-wide"><th class="text-left py-1.5 px-2 font-black">Phase</th><th class="text-center py-1.5 px-2 font-black">Plan Date</th><th class="text-center py-1.5 px-2 font-black">Progress</th><th class="text-center py-1.5 px-2 font-black">Status</th></tr></thead><tbody>' + phRows + '</tbody></table></div></div>';
+                    const narrowPopup = window.innerWidth <= 900;
+                    const sectionHead = '<div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-3 pb-2 border-b border-slate-100"><span class="text-base">📋</span><span class="text-[11px] font-black uppercase tracking-wider text-slate-500">รายละเอียดตามเฟส (Phase Details)</span><span class="ml-auto text-[10px] text-slate-400 font-bold text-right whitespace-nowrap">' + visPh.length + ' เฟสที่แสดง</span></div>';
+                    if (narrowPopup) {
+                        /* Narrow screens: render real stacked cards (not a forced table)
+                           so Plan Date and Progress never share a row and cannot overlap. */
+                        let phCards = '';
+                        visPh.forEach(function(ph){
+                            let dateCls = ph.statusGroup === 'late' ? 'ph-date-late' : 'ph-date-normal';
+                            phCards += '<div class="ph-card">'
+                                + '<div class="ph-top"><span class="ph-name">' + String(fullPhaseNames[ph.name] || ph.name).replace(/\//g, '/<wbr>') + '</span>' + getStatusBadge(ph.statusGroup, ph.statusRaw) + '</div>'
+                                + '<div class="ph-date ' + dateCls + '">' + (ph.expected || '-') + '</div>'
+                                + '<div class="ph-prog">' + getProgressHtml(ph.pct, ph.numPct) + '</div>'
+                                + '</div>';
+                        });
+                        phaseHtml = '<div class="bg-white p-3 sm:p-4 rounded-xl border border-slate-200 shadow-sm mt-4">' + sectionHead + '<div class="ph-cards">' + phCards + '</div></div>';
+                    } else {
+                        let phRows = '';
+                        visPh.forEach(function(ph, pi){
+                            let phDateCls = ph.statusGroup === 'late' ? 'text-red-600 font-bold' : 'text-slate-600 font-bold';
+                            let phRowBg = pi % 2 === 0 ? 'bg-white' : 'bg-slate-50/60';
+                            phRows += '<tr class="' + phRowBg + ' border-b border-slate-100"><td class="py-2 px-2 text-left font-bold text-slate-700 align-top break-words leading-tight">' + (fullPhaseNames[ph.name] || ph.name) + '</td><td class="py-2 px-2 text-center ' + phDateCls + ' whitespace-nowrap align-top">' + (ph.expected || '-') + '</td><td class="py-2 px-2 text-center align-top">' + getProgressHtml(ph.pct, ph.numPct) + '</td><td class="py-2 px-2 text-center align-top">' + getStatusBadge(ph.statusGroup, ph.statusRaw) + '</td></tr>';
+                        });
+                        phaseHtml = '<div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mt-4">' + sectionHead + '<div class="overflow-x-auto"><table class="phase-detail-table w-full text-xs table-fixed min-w-[460px]"><colgroup><col style="width:34%"><col style="width:18%"><col style="width:24%"><col style="width:24%"></colgroup><thead><tr class="text-slate-400 text-[10px] uppercase tracking-wide"><th class="text-left py-1.5 px-2 font-black">Phase</th><th class="text-center py-1.5 px-2 font-black">Plan Date</th><th class="text-center py-1.5 px-2 font-black">Progress</th><th class="text-center py-1.5 px-2 font-black">Status</th></tr></thead><tbody>' + phRows + '</tbody></table></div></div>';
+                    }
                 }
             }
 
