@@ -526,11 +526,14 @@
   #normalFilterBar .dropdown-toggle span.truncate{max-width:100% !important;}
   .dropdown-menu{left:0 !important; right:auto !important; max-width:calc(100vw - 16px) !important;}
 
-  /* ---------- KPI cards 2×2 ---------- */
+  /* ---------- KPI cards 2×2 — big numbers, bold readable labels ---------- */
   #kpiArea{grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px !important;}
-  #kpiArea > div{padding:12px !important; min-width:0;}
-  #kpiArea h3,#kpiArea span.text-4xl{font-size:1.35rem !important;}
-  #kpiArea p{font-size:9px !important; line-height:1.35;}
+  #kpiArea > div{padding:13px 14px !important; min-width:0; border-radius:16px !important;}
+  #kpiArea .text-4xl{font-size:1.7rem !important; line-height:1.1 !important;}
+  #kpiArea h3{font-size:1.7rem !important; line-height:1.1 !important;}
+  #kpiArea p{font-size:10px !important; line-height:1.35; font-weight:800 !important; letter-spacing:.02em;}
+  #kpiArea > div > div > span[class*="text-11px"],
+  #kpiArea > div > div > span{font-size:11px !important; font-weight:800 !important; padding:2px 8px !important;}
 
   /* ---------- Charts ---------- */
   #chartSection{gap:12px !important;}
@@ -549,9 +552,12 @@
   #tableSection button span.hidden.sm\:inline{display:inline !important;}
   #tableSection > div:nth-child(2){flex-direction:row !important; flex-wrap:wrap !important; align-items:center; gap:10px !important;}
   #tableStatusFilters{flex:1 1 100%; flex-wrap:wrap; max-width:100%;}
-  #tableStatusFilters button{flex:1 1 auto; padding:7px 10px !important; font-size:10.5px !important;}
-  #tableCount{order:-1; flex:1 1 100%; width:100%; text-align:center;}
-  #btnCollapseAll,#btnExpandAll{flex:1 1 calc(50% - 5px); width:auto;}
+  #tableStatusFilters button{flex:1 1 auto; padding:9px 10px !important; font-size:11px !important; font-weight:700 !important; min-height:38px;}
+  #tableCount{order:-1; flex:1 1 100%; width:100%; text-align:center; font-size:12px !important; font-weight:800 !important; padding:9px 16px !important; border-radius:12px !important;}
+  #btnCollapseAll,#btnExpandAll{flex:1 1 calc(50% - 5px); width:auto; min-height:38px !important; font-size:11px !important; font-weight:700 !important;}
+  #viewToggleGroup button{min-height:38px !important; font-size:11px !important; font-weight:700 !important;}
+  /* Collapse chevron: roomy tap target inside the card title */
+  .grp-chevron{width:24px !important; height:24px !important; display:inline-flex !important; align-items:center; justify-content:center; font-size:11px !important; margin-right:5px !important;}
 
   /* ===== Main table → stacked activity cards ===== */
   #tableContainerView{max-height:none !important; overflow:visible !important; border:none !important; background:transparent !important; box-shadow:none !important; border-radius:0 !important;}
@@ -564,9 +570,9 @@
     display:flex !important; flex-direction:column;
     background:#fff !important;
     border:1px solid #e2e8f0 !important;
-    border-radius:14px 14px 4px 4px;
+    border-radius:16px !important;
     margin:12px 2px 0 !important;
-    padding:10px 12px 6px !important;
+    padding:12px 14px 10px !important;
     box-shadow:0 1px 3px rgba(15,23,42,.06);
     transform:none !important;
   }
@@ -574,69 +580,79 @@
   #mainTable tbody tr:not(.phase-row) td.cell-activity{
     order:-1;
     position:static !important; box-shadow:none !important; z-index:auto !important;
-    padding:0 0 8px !important; font-size:13px !important; font-weight:800;
-    color:#1e293b !important; line-height:1.45; overflow-wrap:break-word;
+    padding:0 0 10px !important; font-size:14.5px !important; font-weight:800;
+    color:#0f172a !important; line-height:1.45; overflow-wrap:break-word;
     border-bottom:1px solid #f1f5f9; margin-bottom:4px;
   }
-  /* Label / value rows */
+  #mainTable .phase-count-badge{font-size:10px !important; padding:2px 8px !important;}
+  /* Label / value rows — larger, higher contrast for easy scanning */
   #mainTable td[data-label]{
     display:flex !important; justify-content:space-between; align-items:baseline; gap:12px;
-    padding:6px 0 !important; border-top:1px dashed #eef2f7;
+    padding:7px 0 !important; border-top:1px dashed #eef2f7;
   }
   #mainTable td[data-label]::before{
-    content:attr(data-label); flex:0 0 auto; color:#94a3b8;
-    font-size:10px; font-weight:700; letter-spacing:.03em; text-transform:uppercase;
+    content:attr(data-label); flex:0 0 auto; color:#64748b !important;
+    font-size:10px !important; font-weight:700; letter-spacing:.03em; text-transform:uppercase;
   }
   #mainTable td[data-label] > *{margin-left:auto; min-width:0; text-align:right;}
   #mainTable td[data-empty="true"]{display:none !important;}
-  #mainTable td.cell-code,#mainTable td.cell-code > *{font-size:11px !important;}
+  #mainTable td.cell-code,#mainTable td.cell-code > *{font-size:12px !important; font-weight:700; color:#334155 !important;}
+  #mainTable td.cell-person{font-size:12px !important; font-weight:600; color:#475569 !important;}
 
   /* Date cell: value + late badge wrap cleanly */
-  #mainTable td.cell-date{flex-wrap:wrap;}
-  #mainTable td.cell-date .days-badge{margin-left:6px;}
+  #mainTable td.cell-date{flex-wrap:wrap; font-size:12px !important; font-weight:700; color:#334155 !important;}
+  #mainTable td.cell-date .days-badge{margin-left:6px; font-size:9.5px !important; padding:2px 8px !important;}
 
-  /* Progress: fluid bar + fixed label, never overflows the cell */
+  /* Progress: taller fluid bar + bold percentage, never overflows the cell */
   #mainTable td.cell-progress{display:block !important; text-align:left;}
-  #mainTable td.cell-progress::before{display:block; margin-bottom:4px; text-align:left;}
-  #mainTable .prog-wrap{display:grid !important; grid-template-columns:minmax(64px,1fr) 50px !important; column-gap:8px !important; width:100% !important; max-width:100% !important; justify-content:stretch !important;}
-  #mainTable .prog-bar{width:100% !important; min-width:0 !important; max-width:none !important;}
-  #mainTable .prog-num{width:50px !important; min-width:50px !important; max-width:50px !important; text-align:right !important;}
+  #mainTable td.cell-progress::before{display:block; margin-bottom:5px; text-align:left;}
+  #mainTable .prog-wrap{display:grid !important; grid-template-columns:minmax(64px,1fr) 50px !important; column-gap:10px !important; width:100% !important; max-width:100% !important; justify-content:stretch !important; align-items:center;}
+  #mainTable .prog-bar{width:100% !important; min-width:0 !important; max-width:none !important; height:14px !important;}
+  #mainTable .prog-num{width:50px !important; min-width:50px !important; max-width:50px !important; text-align:right !important; font-size:11px !important; font-weight:800; color:#0f172a !important;}
 
-  /* Status pill hugs its text; wraps instead of spilling into Note column */
-  #mainTable td.cell-status{display:flex !important; justify-content:flex-end;}
+  /* Status pill pinned to the RIGHT like the other values; clear size/weight */
+  #mainTable td.cell-status{display:flex !important; justify-content:flex-end; align-items:center; min-height:32px;}
   #mainTable td.cell-status::before{margin-right:auto;}
-  #mainTable .status-badge{width:max-content !important; max-width:100% !important; min-width:0 !important; white-space:normal !important; padding:4px 9px !important; font-size:9.5px !important; line-height:1.25;}
+  #mainTable td.cell-status .status-badge{margin:0 0 0 auto !important;}
+  #mainTable .status-badge{width:max-content !important; max-width:100% !important; min-width:0 !important; white-space:normal !important; padding:5px 11px !important; font-size:10px !important; font-weight:800 !important; line-height:1.25;}
 
   /* Note: full-width text under its label, left aligned */
   #mainTable td.cell-note{display:flex !important; flex-direction:column; align-items:flex-start; gap:2px; text-align:left;}
-  #mainTable td.cell-note::before{margin-bottom:1px;}
-  #mainTable td.cell-note > *{margin-left:0 !important; text-align:left; color:#64748b; font-size:11px; line-height:1.45;}
+  #mainTable td.cell-note::before{margin-bottom:2px;}
+  #mainTable td.cell-note > *{margin-left:0 !important; text-align:left; color:#64748b; font-size:11.5px; line-height:1.45;}
 
-  /* Phase sub-rows: compact 2×2 grid attached under the parent card */
+  /* Phase sub-rows: tidy mini-cards under the parent card.
+     KEY FIXES: (1) .hide must win so collapse/expand works on mobile;
+     (2) no dashed/thick separator borders so rows look clean;
+     (3) status pill pinned to the right. */
   #mainTable tr.phase-row{
-    display:grid !important; grid-template-columns:1fr auto; gap:4px 12px; align-items:center;
-    background:#f8fafc !important; border:1px solid #eef2f7; border-top:none;
-    margin:0 2px !important; padding:6px 12px 8px 24px !important; font-size:11.5px;
-    border-radius:0 0 12px 12px;
+    display:grid !important; grid-template-columns:minmax(0,1fr) auto; gap:7px 12px; align-items:center;
+    background:#f8fafc !important; border:1px solid #e2e8f0 !important;
+    margin:8px 2px 0 !important; padding:9px 12px 9px 22px !important; font-size:11.5px;
+    border-radius:12px !important;
   }
+  #mainTable tr.phase-row.hide{display:none !important;}
+  #mainTable tr.phase-row td{border-top:none !important; box-shadow:none !important;}
+  #mainTable tr.group-end-sep > td{border-bottom:none !important;}
   #mainTable tr.phase-row td:not(.cell-activity):not(.cell-date):not(.cell-progress):not(.cell-status){display:none !important;}
   #mainTable tr.phase-row td.cell-activity{
-    grid-column:1; grid-row:1;
-    padding:2px 0 2px 8px !important; font-size:11.5px !important; font-weight:700;
-    color:#475569; border-left:3px solid #fdba74 !important;
+    grid-column:1; grid-row:1; min-width:0;
+    padding:0 0 0 10px !important; font-size:12px !important; font-weight:700;
+    color:#334155 !important; border-left:3px solid #fdba74 !important; line-height:1.4;
   }
-  #mainTable tr.phase-row td.cell-date{grid-column:2; grid-row:1; justify-self:end; display:inline-flex !important; align-items:center; gap:6px; font-size:10.5px; color:#64748b;}
+  #mainTable tr.phase-row td.cell-date{grid-column:2; grid-row:1; justify-self:end; display:inline-flex !important; align-items:center; gap:6px; font-size:11px !important; font-weight:600; color:#64748b;}
   #mainTable tr.phase-row td.cell-date::before{display:none;}
-  #mainTable tr.phase-row td.cell-date > *{margin-left:0 !important;}
+  #mainTable tr.phase-row td.cell-date > *{margin:0 !important;}
   #mainTable tr.phase-row td.cell-progress{grid-column:1; grid-row:2; min-width:0; display:block !important;}
   #mainTable tr.phase-row td.cell-progress::before{display:none;}
-  #mainTable tr.phase-row td.cell-progress > *{margin-left:0 !important;}
+  #mainTable tr.phase-row td.cell-progress > *{margin:0 !important;}
   #mainTable tr.phase-row td.cell-status{grid-column:2; grid-row:2; justify-self:end; align-self:center; display:inline-flex !important;}
   #mainTable tr.phase-row td.cell-status::before{display:none;}
-  #mainTable tr.phase-row td.cell-status > *{margin-left:0 !important;}
-  #mainTable tr.phase-row .prog-wrap{grid-template-columns:minmax(56px,1fr) 42px !important;}
-  #mainTable tr.phase-row .prog-num{width:42px !important; min-width:42px !important; max-width:42px !important;}
-  #mainTable tr.phase-row .status-badge{font-size:9px !important; padding:3px 7px !important;}
+  #mainTable tr.phase-row td.cell-status > *{margin:0 0 0 auto !important;}
+  #mainTable tr.phase-row .prog-wrap{grid-template-columns:minmax(60px,1fr) 44px !important;}
+  #mainTable tr.phase-row .prog-bar{height:12px !important;}
+  #mainTable tr.phase-row .prog-num{width:44px !important; min-width:44px !important; max-width:44px !important; font-size:10.5px !important; font-weight:800;}
+  #mainTable tr.phase-row .status-badge{font-size:9.5px !important; padding:4px 9px !important; font-weight:800 !important;}
 
   /* Sticky summary footer → plain summary strip */
   #tableSummaryFoot{display:block !important;}
@@ -659,6 +675,22 @@
   #boardContainerView > div > div:nth-child(2){overflow:visible !important; max-height:none !important;}
   #boardContainerView > div[data-empty="true"]{display:none !important;}
   #boardContainerView .board-meta{flex-wrap:wrap; row-gap:6px; column-gap:12px;}
+  #boardContainerView > div > div:nth-child(2) > div{padding:13px !important;}
+  #boardContainerView .board-meta{font-size:11px !important;}
+  #boardContainerView .prog-wrap{grid-template-columns:minmax(64px,1fr) 48px !important;}
+  #boardContainerView .prog-bar{height:13px !important;}
+
+  /* N/A placeholder pill centered inside the progress slot */
+  #mainTable td.cell-progress > span{display:flex !important; justify-content:center; padding:2px 0;}
+
+  /* Summary sheet: smooth horizontal scroll + tappable toggle buttons */
+  #summarySheetView .overflow-x-auto{-webkit-overflow-scrolling:touch;}
+  .summary-toggle-btn{min-height:36px; font-size:11.5px !important;}
+  #summarySheetView table{min-width:580px !important;}
+
+  /* Donut/person chart cards: breathing room */
+  #chartSection > div{padding:14px !important;}
+  #chartSection .text-xs,#chartSection .text-[10px]{font-size:11px !important;}
 }
 </style>
 </head>
@@ -4182,9 +4214,9 @@ function pickStatus(statusGroup){
 
                     <div class="board-meta flex justify-between items-center text-[10px] mb-3">
 
-                        <span class="text-slate-600 font-bold flex items-center gap-1">👤 ${d.respPerson}</span>
+                        ${(d.respPerson && d.respPerson !== '-') ? `<span class="text-slate-600 font-bold flex items-center gap-1">👤 ${d.respPerson}</span>` : '<span></span>'}
 
-                        <span class="${dateColor} font-bold flex items-center gap-1">📅 ${d.expected}</span>
+                        ${(d.expected && d.expected !== '-') ? `<span class="${dateColor} font-bold flex items-center gap-1 ${/n\/a/i.test(d.expected) ? 'text-slate-400' : ''}">📅 ${d.expected}</span>` : ''}
 
                     </div>
 
