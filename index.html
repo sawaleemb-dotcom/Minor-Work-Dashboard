@@ -240,10 +240,11 @@
   html,body{max-width:100%;}
   body{padding:8px !important;}
 
-  /* SweetAlert2 dialogs: never overflow the phone screen (desktop width options untouched) */
-  .swal2-popup:not(.swal2-toast){max-width:calc(100vw - 20px) !important; width:auto !important;}
+  /* SweetAlert2 dialogs: never overflow the phone screen; keep the inline fixed
+     width (width:auto here made the popup shrink-to-fit and collapsed tables) */
+  .swal2-popup:not(.swal2-toast){max-width:calc(100vw - 20px) !important;}
   .swal2-title{font-size:1.15rem !important;}
-  .swal2-html-container{font-size:12.5px !important;}
+  .swal2-html-container{font-size:12.5px !important; width:100% !important;}
   .swal2-actions{flex-wrap:wrap; gap:6px;}
   .swal2-input{font-size:15px !important;}
   #fieldEditorPopup{width:min(280px, calc(100vw - 16px)) !important;}
@@ -691,6 +692,48 @@
   /* Donut/person chart cards: breathing room */
   #chartSection > div{padding:14px !important;}
   #chartSection .text-xs,#chartSection .text-[10px]{font-size:11px !important;}
+
+  /* ===== Item detail popup: phase table → stacked phase mini-cards =====
+     Desktop ≥901px keeps the original 4-column table. On phones the old
+     table compressed to overlapping bars/date/status, so each phase becomes
+     a small card: [name + status] / [date] / [full-width progress bar]. */
+  .phase-detail-table{min-width:0 !important; width:100% !important; table-layout:auto !important; border-collapse:separate !important; border-spacing:0 !important;}
+  .phase-detail-table thead{display:none !important;}
+  .phase-detail-table colgroup,.phase-detail-table col{display:none !important;}
+  .phase-detail-table tbody{display:block !important; width:100% !important;}
+  .phase-detail-table tr{
+    display:grid !important; grid-template-columns:minmax(0,1fr) auto;
+    gap:6px 12px; align-items:center;
+    width:100% !important; box-sizing:border-box;
+    background:#f8fafc !important; border:1px solid #e2e8f0 !important; border-radius:12px !important;
+    margin:8px 0 !important; padding:10px 12px !important;
+  }
+  .phase-detail-table td{display:block !important; border:none !important; padding:0 !important; background:transparent !important; min-width:0;}
+  /* Row 1: phase name (left) + status pill (right) */
+  .phase-detail-table td:nth-child(1){grid-column:1; grid-row:1; font-size:12.5px !important; font-weight:800; color:#1e293b !important; line-height:1.35;}
+  .phase-detail-table td:nth-child(4){grid-column:2; grid-row:1; justify-self:end;}
+  /* Row 2: plan date with its late/soon badge */
+  .phase-detail-table td:nth-child(2){grid-column:1 / span 2; grid-row:2; justify-self:start; display:inline-flex !important; align-items:center; gap:8px; font-size:11px !important; font-weight:600; color:#64748b !important; white-space:normal !important;}
+  /* Row 3: progress bar full width with % on the right */
+  .phase-detail-table td:nth-child(3){grid-column:1 / span 2; grid-row:3; min-width:0;}
+  .swal2-container .swal2-popup .overflow-x-auto{width:100% !important; overflow:visible !important;}
+  .phase-detail-table td:nth-child(3) .prog-wrap{display:grid !important; grid-template-columns:minmax(70px,1fr) 52px !important; gap:10px !important; width:100% !important; max-width:100% !important;}
+  .phase-detail-table td:nth-child(3) .prog-bar{width:100% !important; min-width:0 !important; max-width:none !important; height:13px !important;}
+  .phase-detail-table td:nth-child(3) .prog-num{width:52px !important; min-width:52px !important; max-width:52px !important; font-size:10.5px !important; font-weight:800; text-align:right !important;}
+  .phase-detail-table td:nth-child(3) > span{display:flex !important; justify-content:flex-start; width:100%;}
+  .phase-detail-table .status-badge{width:max-content !important; max-width:100% !important; min-width:0 !important; white-space:normal !important; font-size:9.5px !important; padding:4px 9px !important; font-weight:800 !important; margin:0 !important;}
+  /* Popup top info cards: comfortable spacing; Progress/Status span both columns */
+  .swal2-container .swal2-popup .grid.grid-cols-2{gap:10px !important;}
+  .swal2-container .swal2-popup .grid.grid-cols-2 > div{padding:11px 12px !important; min-width:0;}
+  .swal2-container .swal2-popup .detail-wide-card{grid-column:1 / -1 !important;}
+  .swal2-container .swal2-popup .status-badge{width:max-content !important; max-width:100% !important; white-space:normal !important;}
+  .swal2-container .swal2-popup .days-badge{white-space:nowrap !important;}
+  /* Phase section header: title and count wrap instead of colliding */
+  .swal2-container .swal2-popup .flex.items-center.gap-2.mb-3{flex-wrap:wrap !important; row-gap:4px !important;}
+  .swal2-container .swal2-popup .ml-auto.text-\[10px\]{margin-left:auto !important; text-align:right !important; white-space:nowrap !important;}
+  /* Popup container itself must never scroll horizontally on phones */
+  .swal2-container .swal2-popup{max-width:100vw !important; overflow-x:hidden !important;}
+  .swal2-container .swal2-html-container{overflow-x:hidden !important;}
 }
 </style>
 </head>
@@ -4446,7 +4489,7 @@ function pickStatus(statusGroup){
                         let phRowBg = pi % 2 === 0 ? 'bg-white' : 'bg-slate-50/60';
                         phRows += '<tr class="' + phRowBg + ' border-b border-slate-100"><td class="py-2 px-2 text-left font-bold text-slate-700 align-top break-words leading-tight">' + (fullPhaseNames[ph.name] || ph.name) + '</td><td class="py-2 px-2 text-center ' + phDateCls + ' whitespace-nowrap align-top">' + (ph.expected || '-') + '</td><td class="py-2 px-2 text-center align-top">' + getProgressHtml(ph.pct, ph.numPct) + '</td><td class="py-2 px-2 text-center align-top">' + getStatusBadge(ph.statusGroup, ph.statusRaw) + '</td></tr>';
                     });
-                    phaseHtml = '<div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mt-4"><div class="flex items-center gap-2 mb-3 pb-2 border-b border-slate-100"><span class="text-base">📋</span><span class="text-[11px] font-black uppercase tracking-wider text-slate-500">รายละเอียดตามเฟส (Phase Details)</span><span class="ml-auto text-[10px] text-slate-400 font-bold">' + visPh.length + ' เฟสที่แสดง</span></div><div class="overflow-x-auto"><table class="phase-detail-table w-full text-xs table-fixed min-w-[460px]"><colgroup><col style="width:34%"><col style="width:18%"><col style="width:24%"><col style="width:24%"></colgroup><thead><tr class="text-slate-400 text-[10px] uppercase tracking-wide"><th class="text-left py-1.5 px-2 font-black">Phase</th><th class="text-center py-1.5 px-2 font-black">Plan Date</th><th class="text-center py-1.5 px-2 font-black">Progress</th><th class="text-center py-1.5 px-2 font-black">Status</th></tr></thead><tbody>' + phRows + '</tbody></table></div></div>';
+                    phaseHtml = '<div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mt-4"><div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-3 pb-2 border-b border-slate-100"><span class="text-base">📋</span><span class="text-[11px] font-black uppercase tracking-wider text-slate-500">รายละเอียดตามเฟส (Phase Details)</span><span class="ml-auto text-[10px] text-slate-400 font-bold text-right whitespace-nowrap">' + visPh.length + ' เฟสที่แสดง</span></div><div class="overflow-x-auto"><table class="phase-detail-table w-full text-xs table-fixed min-w-[460px]"><colgroup><col style="width:34%"><col style="width:18%"><col style="width:24%"><col style="width:24%"></colgroup><thead><tr class="text-slate-400 text-[10px] uppercase tracking-wide"><th class="text-left py-1.5 px-2 font-black">Phase</th><th class="text-center py-1.5 px-2 font-black">Plan Date</th><th class="text-center py-1.5 px-2 font-black">Progress</th><th class="text-center py-1.5 px-2 font-black">Status</th></tr></thead><tbody>' + phRows + '</tbody></table></div></div>';
                 }
             }
 
@@ -4482,7 +4525,7 @@ function pickStatus(statusGroup){
 
                             <span class="text-slate-400 text-[9px] font-black uppercase tracking-wider block mb-1">Plan Date</span>
 
-                            <strong class="text-slate-800 text-sm flex items-center gap-2 group-hover:text-orange-600 transition-colors"><span class="text-base drop-shadow-sm">🗓️</span>${d.expected} ${_daysBadge(d.expected, d.statusGroup)}</strong>
+                            <strong class="text-slate-800 text-sm flex items-center gap-2 group-hover:text-orange-600 transition-colors">${(d.expected && d.expected !== '-') ? '<span class="text-base drop-shadow-sm">🗓️</span>' : ''}${(d.expected && d.expected !== '-') ? d.expected : '—'} ${_daysBadge(d.expected, d.statusGroup)}</strong>
 
                         </div>
 
@@ -4496,7 +4539,7 @@ function pickStatus(statusGroup){
 
                         
 
-                        <div class="${progBg} border p-3 rounded-xl shadow-sm hover:shadow-md transition-all flex flex-col justify-center items-center transform hover:scale-[1.03]">
+                        <div class="${progBg} border detail-wide-card p-3 rounded-xl shadow-sm hover:shadow-md transition-all flex flex-col justify-center items-center transform hover:scale-[1.03]">
 
                             <span class="${progTitle} text-[9px] font-black uppercase tracking-wider block mb-1">Progress</span>
 
@@ -4504,7 +4547,7 @@ function pickStatus(statusGroup){
 
                         </div>
 
-                        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm hover:-translate-y-1 hover:shadow-md transition-all flex flex-col justify-center items-center">
+                        <div class="bg-white detail-wide-card p-3 rounded-xl border border-slate-200 shadow-sm hover:-translate-y-1 hover:shadow-md transition-all flex flex-col justify-center items-center">
 
                             <span class="text-slate-400 text-[9px] font-black uppercase tracking-wider block mb-2">Status</span>
 
