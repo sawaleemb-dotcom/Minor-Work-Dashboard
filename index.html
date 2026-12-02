@@ -379,6 +379,14 @@
 .prog-bar{width:90px !important; min-width:90px !important; max-width:90px !important;}
 .prog-num{width:54px !important; min-width:54px !important; max-width:54px !important; text-align:left !important; white-space:nowrap !important; overflow:visible !important; justify-self:start !important;}
 
+/* Board (Kanban) cards: the progress bar stretches across the card body
+   with the percentage pinned right. Overrides the fixed 90px table widget
+   so bars look balanced on desktop, tablet and phone. */
+#boardContainerView .prog-wrap{display:grid !important; grid-template-columns:minmax(84px,1fr) 56px !important; column-gap:10px !important; width:100% !important; max-width:100% !important; margin:0 !important; align-items:center !important;}
+#boardContainerView .prog-bar{width:100% !important; min-width:0 !important; max-width:none !important; height:14px !important;}
+#boardContainerView .prog-num{width:56px !important; min-width:56px !important; max-width:56px !important; text-align:right !important; justify-self:end !important; font-size:11px !important; font-weight:800 !important;}
+#boardContainerView .prog-wrap > span:not(.prog-num){grid-column:1 / -1 !important; justify-self:center !important;}
+
 /* 2) Floating edit popups always stay inside the screen edges */
 #statusPickerPopup,#fieldEditorPopup{max-width:calc(100vw - 16px) !important;}
 
