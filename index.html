@@ -2991,7 +2991,7 @@ function pickStatus(statusGroup){
                     // ยังไม่ได้ล็อกอิน (โหมดเข้าชมสาธารณะ) → บังคับดูอย่างเดียว พร้อมแถบแจ้งเตือนปุ่มล็อกอิน
                     if(!(window.GS_EDITOR_NAME||'').trim()){ window._publicView = true; if(window.showApprovalBanner_) window.showApprovalBanner_(); }
                     if(skeleton){ skeleton.classList.add('opacity-0'); setTimeout(function(){ skeleton.classList.add('hide'); },500); }
-                    Swal.fire({ toast:true, position:'top-end', icon:'success', title:'โหลดจาก Google Sheet สำเร็จ', showConfirmButton:false, timer:1500, customClass:{popup:'rounded-xl'} });
+                    Swal.fire({ toast:true, position:'top-end', icon:'success', title:'โหลดสำเร็จ ('+(currentRawData.length||0)+' รายการในชีทนี้)', showConfirmButton:false, timer:1800, customClass:{popup:'rounded-xl'} });
                     /* ensureEditorName ถูกเรียกตอนโหลดหน้าแล้ว */
                 }catch(err){
                     if(skeleton) skeleton.classList.add('hide');
@@ -3021,7 +3021,7 @@ function pickStatus(statusGroup){
                     setupTabsAndLoad(sheetNames);
                     var target = sheetNames.find(function(n){return n===cur;}) || sheetNames[0];
                     if(target) selectSheet(target);
-                    if(!silent){ Swal.fire({toast:true,position:'top-end',icon:'success',title:'รีเฟรชข้อมูลล่าสุดแล้ว',showConfirmButton:false,timer:1200,customClass:{popup:'rounded-xl'}}); }
+                    if(!silent){ Swal.fire({toast:true,position:'top-end',icon:'success',title:'รีเฟรชแล้ว ('+(currentRawData.length||0)+' รายการในชีทนี้)',showConfirmButton:false,timer:1800,customClass:{popup:'rounded-xl'}}); }
                 }catch(err){ if(!silent) Swal.fire({icon:'error',title:'รีเฟรชไม่สำเร็จ',text:String(err&&err.message?err.message:err),customClass:{popup:'rounded-2xl'}}); }
             }).catch(function(err){ if(!silent) Swal.fire({icon:'error',title:'รีเฟรชไม่สำเร็จ (เชื่อมต่อไม่ได้)',customClass:{popup:'rounded-2xl'}}); }).finally(function(){ _setRefreshBtnBusy(false); });
         };
@@ -3030,7 +3030,12 @@ function pickStatus(statusGroup){
             if(on){ _autoRefreshTimer = setInterval(function(){ refreshData(true); }, 60000); }
             try{ localStorage.setItem('mwAutoRefresh', on ? '1' : '0'); }catch(e){}
         };
-        window.restoreAutoRefresh = function(){ try{ if(localStorage.getItem('mwAutoRefresh')==='1'){ var cb=document.getElementById('autoRefreshChk'); if(cb) cb.checked = true; toggleAutoRefresh(true); } }catch(e){} };
+        window.restoreAutoRefresh = function(){ try{
+            var cb=document.getElementById('autoRefreshChk');
+            // ค่าเริ่มต้น: เปิดอัตโนมัติ (60 วินาที) เพื่อให้แถวใหม่ใน Sheet มาเอง
+            // ผู้ใช้เคยปิดไว้ explicitly (เก็บ '0') จึงจะไม่เปิด
+            if(localStorage.getItem('mwAutoRefresh') !== '0'){ if(cb) cb.checked = true; toggleAutoRefresh(true); }
+        }catch(e){} };
 
         // ===== 🔐 Approval System (view-only by default until admin approves email) =====
         window.VIEW_ONLY = false;
@@ -3385,7 +3390,7 @@ function pickStatus(statusGroup){
 
             for(let i=0; i<Math.min(20, rawArray.length); i++) { if(rawArray[i] && rawArray[i].some(c => cleanHeaderStr(c).includes('activity') || cleanHeaderStr(c).includes('lot no'))) { headerRowIdx = i; break; } }
 
-            if (headerRowIdx === -1) return;
+            if (headerRowIdx === -1){ console.warn('[Sheet] "'+sheetName+'" ไม่พบแถวหัวข้อที่มี Activity / Lot No — เว็บจึงไม่แสดงชีทนี้'); return; }
 
 
             const headers = rawArray[headerRowIdx];
@@ -3440,11 +3445,21 @@ function pickStatus(statusGroup){
                 });
 
 
+                var _skippedSum = [];
                 for(let i = headerRowIdx + 1; i < rawArray.length; i++) {
 
                     const row = rawArray[i]; let actName = String(row[idxActivity] || '').trim(); let codeRaw = idxCode !== -1 ? String(row[idxCode] || '').trim() : '-'; let lotRaw = idxLot !== -1 ? String(row[idxLot] || '').trim() : '-';
+                    let remarkRawVal = idxRemark !== -1 ? String(row[idxRemark] || '').trim() : '';
 
-                    if(actName === '' || actName.toLowerCase() === 'activity name' || codeRaw === '↳' || actName.startsWith('↳') || actName === 'Design' || actName === 'Procurement' || lotRaw === '' || lotRaw === '-') continue; let remarkRawVal = idxRemark !== -1 ? String(row[idxRemark] || '').trim() : ''; if (/ยกเลิก|cancel|cancle/i.test(remarkRawVal)) continue; 
+                    if(actName === '' || actName.toLowerCase() === 'activity name'){ _skippedSum.push({sheetRow:i+1, activity:actName||'(ว่าง)', reason:'ไม่มีชื่องาน (Activity)'}); continue; }
+                    if(codeRaw === '↳' || actName.startsWith('↳') || actName === 'Design' || actName === 'Procurement'){ _skippedSum.push({sheetRow:i+1, activity:actName, reason:'แถวย่อย/หัวเฟสในชีทสรุป'}); continue; }
+                    // แถบย่อยที่มี Code/Activity และข้อมูลเฟส (เช่น AFC2.1) ต้องนับ;
+                    // ข้ามเฉพาะแถวว่างที่ไม่มีทั้ง Lot และ Code
+                    var _noLot = (lotRaw === '' || lotRaw === '-');
+                    var _noCode = (codeRaw === '' || codeRaw === '-');
+                    if(_noLot && _noCode){ _skippedSum.push({sheetRow:i+1, activity:actName, reason:'แถวว่าง: ไม่มีทั้ง Lot และ Code'}); continue; }
+                    if (/ยกเลิก|cancel|cancle/i.test(remarkRawVal)){ _skippedSum.push({sheetRow:i+1, activity:actName, reason:'Remark ระบุยกเลิก/Cancel'}); continue; }
+
 
                     
 
@@ -3485,6 +3500,8 @@ function pickStatus(statusGroup){
 
                 }
 
+                try{ console.info('[Sheet] "'+sheetName+'" rawRows='+(rawArray.length-headerRowIdx-1)+' parsedRows='+currentRawData.length+' skipped='+_skippedSum.length); if(_skippedSum.length) console.table(_skippedSum.slice(0,30)); }catch(e){}
+
             } else {
 
                 let pChartTitleText = document.getElementById('personChartTitleText'); if(pChartTitleText) pChartTitleText.textContent = 'ภาพรวมรายบุคคล (ผู้รับผิดชอบ)';
@@ -3506,9 +3523,10 @@ function pickStatus(statusGroup){
 
                 
 
+                var _skippedPh = [];
                 for(let i = headerRowIdx + 1; i < rawArray.length; i++) {
 
-                    const row = rawArray[i]; let actName = String(row[idxActivity] || '').trim(); if(actName === '' || actName.toLowerCase() === 'activity name') continue; 
+                    const row = rawArray[i]; let actName = String(row[idxActivity] || '').trim(); if(actName === '' || actName.toLowerCase() === 'activity name'){ _skippedPh.push({sheetRow:i+1, activity:actName||'(ว่าง)', reason:'ไม่มีชื่องาน (Activity)'}); continue; }
 
                     let statRawStr = String(row[sIdx] || '').trim();
                     let planRawStr = plIdx !== -1 ? String(row[plIdx] || '').trim() : '';
@@ -3516,8 +3534,8 @@ function pickStatus(statusGroup){
                     let isNA = sGroup === 'na' || /n\/a/i.test(planRawStr) || /n\/a/i.test(statRawStr);
 
                     let pctData = extractPct(row[pIdx]); let expDate = planRawStr || '-'; let noteRaw = idxGlobalNote !== -1 ? String(row[idxGlobalNote] || '').trim() : '-'; if(noteRaw === '0' || noteRaw === 0) noteRaw = '-';
-                    if(/ยกเลิก|cancel|cancle/i.test(noteRaw)) continue;
-                    if (sGroup === '' && !isNA && pctData.pctRaw === '-' && planRawStr === '') continue;
+                    if(/ยกเลิก|cancel|cancle/i.test(noteRaw)){ _skippedPh.push({sheetRow:i+1, activity:actName, reason:'Remark ระบุยกเลิก/Cancel'}); continue; }
+                    if (sGroup === '' && !isNA && pctData.pctRaw === '-' && planRawStr === ''){ _skippedPh.push({sheetRow:i+1, activity:actName, status:statRawStr||'(ว่าง)', reason:'ยังไม่กรอก Status / Plan Date / Progress'}); continue; }
                     if (isNA && sGroup !== 'na') sGroup = 'na';
                     let displayStatRaw = isNA ? 'N/A' : (statRawStr === '' ? '-' : statRawStr);
                     let displayPct = (isNA && pctData.pctRaw === '-') ? 'N/A' : pctData.pctRaw;
@@ -3530,6 +3548,8 @@ function pickStatus(statusGroup){
                     currentRawData.push({ lot: idxLot !== -1 ? String(row[idxLot] || '').trim() || '-' : '-', designSubmission: designSubRaw, code: codeRaw, codePrefix: cPrefix, expected: expDate, note: noteRaw, detail: idxDetail !== -1 ? String(row[idxDetail] || '').trim() : '', activity: actName, person: respPersonRaw, respPerson: respPersonRaw, pct: displayPct, numPct: pctData.numPct, statusRaw: displayStatRaw, statusGroup: sGroup, phases: [] });
 
                 }
+
+                try{ console.info('[Sheet] "'+sheetName+'" rawRows='+(rawArray.length-headerRowIdx-1)+' parsedRows='+currentRawData.length+' skipped='+_skippedPh.length); if(_skippedPh.length) console.table(_skippedPh.slice(0,30)); }catch(e){}
 
             }
 
